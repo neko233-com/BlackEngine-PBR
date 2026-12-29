@@ -180,3 +180,18 @@ fn materials_config_and_validation(){
     Assert(Near(m.Alpha, 1.0));
     Assert(Near(m.NormalStrength, 1.0));
 }
+
+@Test
+fn material_owns_colors_and_returns_detached_snapshots() {
+    const b = pbr.New();
+    const color = pbr.RgbOf(0.2, 0.3, 0.4);
+    const mat = pbr.MakeMaterial("steel", "Steel", color, 0.5, 0.4);
+    color.R = 0.8;
+    Assert(pbr.AddMaterial(b, mat));
+    mat.BaseColor.G = 0.7;
+    const copy = pbr.FindMaterial(b, "steel");
+    Assert(Near(copy.BaseColor.R, 0.2));
+    Assert(Near(copy.BaseColor.G, 0.3));
+    copy.Emissive.R = 0.6;
+    Assert(Near(pbr.FindMaterial(b, "steel").Emissive.R, 0.0));
+}
